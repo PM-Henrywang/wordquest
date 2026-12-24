@@ -67,7 +67,7 @@
  <div class="ah-ic">${I("gamepad")}</div>
  <div>
  <h2>游戏厅</h2>
- <p>${learned < 8 ? '还没学几个词？游戏里会先带你认识它们，当预习也行' : `用已经学过的 ${learned} 个词来玩，越玩越熟`}</p>
+ <p>${learned < 4 ? '先学几个新词，再来玩游戏。游戏只用已经学过的词。' : `用已经学过的 ${learned} 个词来玩，越玩越熟`}</p>
  </div>
  </div>
  <div class="ah-stats">
@@ -95,9 +95,10 @@
  <div class="card pad arc-tip">
  <b>怎么玩才有效果？</b>
  <ul>
- <li><b>单词狙击</b>：看到中文，手要快——练的是中英对应。</li>
- <li><b>单词泡泡</b>：只给发音，不给字——练的是耳朵认词。</li>
- <li><b>拼词积木</b>：一个字母一个字母拼——练的是拼写。</li>
+ <li><b>单词狙击</b>：看到中文，手要快——练的是中→英。</li>
+ <li><b>单词泡泡</b>：只给发音，不给字——练的是听音→中。</li>
+ <li><b>拼词积木</b>：一个字母一个字母拼——练的是拼写。记入中→英。</li>
+ <li><b>单词流星</b>：看英文，打掉或接住对的中文——练的是英→中。</li>
  <li><b>跟读洞穴</b>：读出来、听回放——练的是开口和发音。</li>
  <li>玩得好会掉星星，和答题的星星能一起拿去换奖励券。复习日从「复习」页点<b>用游戏复习</b>，还会记进 1 · 3 · 7 的节奏里。</li>
  </ul>
@@ -137,7 +138,7 @@
         if (r.learned === t) fresh.push(w); else rest.push(w);
     }
     const seen = new Set();
-    const todaysFirst = WS.filter(w => inToday.has(w.no));
+    const todaysFirst = WS.filter(w => inToday.has(w.no) && stOf(w.no) >= 1);
     return todaysFirst.concat(fresh, rest).filter(w => (seen.has(w.no) ? false : (seen.add(w.no), true)));
  }
  function poolCount(k) { return poolWords(k).length; }
@@ -148,20 +149,20 @@
  else {
  const pool = opts.pool || 'new';
  list = poolWords(pool);
- // 池子空了才退回全部学过的词
+ // 池子不够时，只退回已经学过的词，不拿没学过的词充数
  if (list.length < 4) list = list.concat(WS.filter(w => stOf(w.no) >= 1 && !isGradOk(w.no)));
- if (list.length < 4) list = WS.slice(0, 60);
  }
+ list = list.filter(w => stOf(w.no) >= 1);
  if (opts.plain) list = list.filter(w => /^[A-Za-z]+$/.test(w.w));
  list = shuffle(list).slice(0, n);
- // 兜底：纯字母池太小
- if (opts.plain && list.length < n) list = list.concat(shuffle(WS.filter(w => /^[A-Za-z]{3,9}$/.test(w.w))).slice(0, n - list.length));
  return list;
  }
 
  function isGradOk(no) { return typeof isGrad === 'function' ? isGrad(no) : false; }
  function startGame(kind, opts) {
  opts = opts || {};
+ const probe = gamePool(4, { words: opts.words, pool: opts.pool, plain: kind === 'tiles' });
+ if (probe.length < 4) { toast('先学几个新词，再来玩游戏'); return; }
  if (kind === 'sniper' || kind === 'bubble') startFly(kind, opts);
  else if (kind === 'fall') startFall(opts);
  else if (kind === 'tiles') startTiles(opts);
@@ -186,6 +187,7 @@
  for (const a of answered) m.set(a.no, (m.get(a.no) || false) || !!a.ok);
  let ok = 0, bad = 0;
  for (const [no, good] of m) {
+ if (stOf(no) < 1) continue;
  if (good) { passWord(no, dir); ok++; } else { failWord(no, dir); bad++; }
  }
  if (ok + bad) day().review += ok + bad;
@@ -995,7 +997,7 @@
 
  /* ---------------- 用游戏复习 ---------------- */
  function chooseGameForReview() {
- const due = dueWords(false).slice(0, 20);
+ const due = dueWords(false).slice(0, typeof reviewLimit === 'function' ? reviewLimit() : 20);
  if (!due.length) { toast('今天没有到期的单词'); return; }
  const picks = AR_GAMES.filter(g => g.k !== 'echo');
  openModal(`<div class="mHead"><div style="font-size:18px;font-weight:800">用哪种玩法复习？</div><button class="mClose" data-close>✕</button></div>

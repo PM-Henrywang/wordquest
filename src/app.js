@@ -87,24 +87,30 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
 
  /* ---------- shop ---------- */
  const SHOP = [
- { k: 'hug', n: '妈妈的拥抱', ic: '', p: 20, c: '陪伴', d: '10 秒超用力拥抱，不许敷衍' },
- { k: 'kiss', n: '妈妈的亲亲', ic: '', p: 25, c: '陪伴', d: '脸颊一个，额头一个' },
- { k: 'candy', n: '一颗糖', ic: '', p: 30, c: '吃的', d: '自己挑口味' },
- { k: 'drink', n: '一瓶喜欢的饮料', ic: '', p: 40, c: '吃的', d: '超市自己选，不加冰' },
- { k: 'latiao', n: '一包辣条', ic: '', p: 45, c: '吃的', d: '自己挑口味，慢慢吃' },
- { k: 'xiaohuanxiong', n: '一袋小浣熊', ic: '', p: 60, c: '吃的', d: '干脆面，还带一张随机卡' },
+ { k: 'hug', n: '一个拥抱', ic: '', p: 20, c: '陪伴', d: '认真抱一下，不许敷衍' },
+ { k: 'kiss', n: '一句当面夸奖', ic: '', p: 25, c: '陪伴', d: '家长当面说出具体哪里做得好' },
+ { k: 'candy', n: '一份小点心', ic: '', p: 30, c: '吃的', d: '自己挑口味' },
+ { k: 'drink', n: '一瓶喜欢的饮料', ic: '', p: 40, c: '吃的', d: '和家长一起选' },
+ { k: 'latiao', n: '一份自己选的零食', ic: '', p: 45, c: '吃的', d: '在家里已有的零食里挑一份' },
+ { k: 'xiaohuanxiong', n: '一份小食拼盘', ic: '', p: 60, c: '吃的', d: '家长准备一小份，慢慢吃' },
  { k: 'ice', n: '一支冰淇淋', ic: '', p: 70, c: '吃的', d: '出门的时候兑现' },
  { k: 'cartoon', n: '多看 30 分钟动画', ic: '', p: 80, c: '特权', d: '周末用，先写完作业' },
  { k: 'game20', n: '多玩 20 分钟游戏', ic: 'gamepad', p: 90, c: '特权', d: '和家长约好时间，不用在睡前' },
- { k: 'cookie', n: '和妈妈一起烤饼干', ic: 'gift', p: 120, c: '陪伴', d: '你负责按模具，妈妈负责烤箱' },
+ { k: 'cookie', n: '和家人一起做点心', ic: 'gift', p: 120, c: '陪伴', d: '你负责搅拌或按模具，家长负责炉火' },
  { k: 'book', n: '挑一本新书', ic: '', p: 140, c: '惊喜', d: '书店里自己挑，家长把关' },
- { k: 'park', n: '周末去公园玩', ic: '', p: 150, c: '出门', d: '带上滑板和球，玩一下午' },
- { k: 'takeout', n: '点一次外卖', ic: '', p: 180, c: '吃的', d: '自己选，家长下单' },
+ { k: 'park', n: '周末去公园玩', ic: '', p: 150, c: '出门', d: '带上球或滑板，玩一下午' },
+ { k: 'takeout', n: '选一次外卖或外食', ic: '', p: 180, c: '吃的', d: '自己选，家长下单' },
  { k: 'late', n: '晚睡 30 分钟', ic: '', p: 200, c: '特权', d: '第二天不用早起才用' },
- { k: 'movie', n: '家庭电影之夜', ic: 'play', p: 220, c: '陪伴', d: '你选片，妈妈准备爆米花' },
- { k: 'mystery', n: '神秘小礼物', ic: 'gift', p: 300, c: '惊喜', d: '妈妈偷偷准备，不许问' },
- { k: 'trip', n: '周末亲子出游', ic: '', p: 400, c: '出门', d: '一整个半天，你定去哪儿' },
+ { k: 'movie', n: '家庭电影之夜', ic: 'play', p: 220, c: '陪伴', d: '你选片，家人一起看' },
+ { k: 'mystery', n: '神秘小礼物', ic: 'gift', p: 300, c: '惊喜', d: '家长准备，先不要问是什么' },
+ { k: 'trip', n: '周末家庭出游', ic: '', p: 400, c: '出门', d: '半天时间，你来提议去哪里' },
  ];
+ function shopItem(key) {
+ const base = SHOP.find(x => x.k === key) || { k: key, n: key, ic: 'gift', p: 0, c: '', d: '' };
+ const over = S && S.settings && S.settings.rewardText && S.settings.rewardText[key];
+ if (!over) return base;
+ return { ...base, n: (over.n || base.n), d: (over.d || base.d) };
+ }
 
  /* ---------- state ---------- */
  const KEY = 'wq1604_v1';
@@ -118,7 +124,7 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  return {
  v: 1, stars: 0, xp: 0, startNo: 0,
         plan: { date: '', from: 0, to: 0 },
- settings: { dailyNew: 20, dailyReview: 20, tts: true, sfx: true, rate: 0.9, momMsg: '每天进步一点点，妈妈都看在眼里。' },
+ settings: { dailyNew: 20, dailyReview: 20, tts: true, sfx: true, rate: 0.9, momMsg: '每天进步一点点，家长都看在眼里。', parentPin: '', rewardText: {} },
  words: {},
  streak: { cur: 0, best: 0, last: '', ms: {} },
  days: {},
@@ -150,6 +156,23 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  for (const k in d.settings) if (S.settings[k] === undefined) S.settings[k] = d.settings[k];
  for (const k in d.stats) if (S.stats[k] === undefined) S.stats[k] = d.stats[k];
  for (const k in d.streak) if (S.streak[k] === undefined) S.streak[k] = d.streak[k];
+ migrateLegacyMastered();
+ if (!S.settings.rewardText || typeof S.settings.rewardText !== 'object' || Array.isArray(S.settings.rewardText)) S.settings.rewardText = {};
+ if (S.settings.momMsg === '每天进步一点点，妈妈都看在眼里。') S.settings.momMsg = '每天进步一点点，家长都看在眼里。';
+ }
+ function migrateLegacyMastered() {
+ if (!S || !S.words) return;
+ for (const no in S.words) {
+ const r = S.words[no];
+ if (!r || r.grad) continue;
+ if (!r.dir) r.dir = { e2z: 0, z2e: 0, li: 0 };
+ if (r.st >= 4) {
+ r.dir.e2z = 1; r.dir.z2e = 1; r.dir.li = 1;
+ r.st = 3;
+ if (!r.mAt) r.mAt = r.last || today();
+ if (!r.due) r.due = addD(today(), 7);
+ }
+ }
  }
  function rollDay() {
  const t = today();
@@ -169,7 +192,23 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  return r;
  }
  function dirCount(r) { return r && r.dir ? DIRS.reduce((n, k) => n + (r.dir[k] ? 1 : 0), 0) : 0; }
- function kindDir(kind) { return kind === 'listen' ? 'li' : kind === 'zh2en' || kind === 'spell' ? 'z2e' : 'e2z'; }
+ function kindDir(kind) {
+ if (kind === 'li' || kind === 'listen') return 'li';
+ if (kind === 'z2e' || kind === 'zh2en' || kind === 'spell') return 'z2e';
+ return 'e2z';
+ }
+ function reviewLimit() { return Math.max(1, Math.min(60, S.settings.dailyReview || 20)); }
+ function markMastered(no) {
+ const rr = rec(no);
+ rr.dir = { e2z: 1, z2e: 1, li: 1 };
+ rr.st = 3;
+ rr.grad = 0;
+ rr.mAt = today();
+ rr.due = addD(today(), 7);
+ rr.learned = rr.learned || today();
+ rr.last = today();
+ save();
+ }
  function isMastered(no) { const r = peek(no); return !!(r && r.st >= 3 && dirCount(r) === 3 && !r.grad); }
  function isGrad(no) { const r = peek(no); return !!(r && r.grad); }
  function peek(no) { return S.words[no]; }
@@ -477,7 +516,7 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  $('#soundBtn').title = S.settings.sfx ? '关闭音效与发音' : '打开音效与发音';
  const br = $('#badgeReview');
  if (br) { br.textContent = due > 99 ? '99+' : due; br.classList.toggle('zero', due === 0); }
- document.title = due > 0 ? `王悦背单词 · ${due} 词待复习` : '王悦背单词';
+ document.title = due > 0 ? `WordQuest 1604 · ${due} 词待复习` : 'WordQuest 1604';
  void c;
  }
 
@@ -554,7 +593,7 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
           <div class="hero-range">${I('book', 'sm')}<span>#${rg.from} – #${rg.to}</span><i>${rg.manual ? '家长定的' : '自动接续'}</i></div>
  <div class="mommsg"><span>${esc(S.settings.momMsg)}</span></div>
  <div class="hero-actions">
- ${due ? `<button class="btn primary" id="btnGo">${I("repeat")}开始复习 · ${Math.min(due, 20)} 词</button>` : `<button class="btn primary" id="btnGo">${I("play")}开始今日学习</button>`}
+ ${due ? `<button class="btn primary" id="btnGo">${I("repeat")}开始复习 · ${Math.min(due, reviewLimit())} 词</button>` : `<button class="btn primary" id="btnGo">${I("play")}开始今日学习</button>`}
  ${due ? `<button class="btn ghost" id="btnAlt">${I("book")}学新词</button>` : `<button class="btn ghost" id="btnAlt">${I("repeat")}去复习</button>`}
  </div>
  </div>
@@ -613,7 +652,7 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  const ba = $('#btnArcade'); if (ba) ba.onclick = () => nav('arcade');
  $$('.as-g').forEach(el => el.onclick = () => startGame(el.dataset.g, {}));
  const go = $('#btnGo'), alt = $('#btnAlt');
- if (go) go.onclick = () => { if (due) startReview(dueWords(false).slice(0, 20), 'due'); else startLearn(); };
+ if (go) go.onclick = () => { if (due) startReview(dueWords(false).slice(0, reviewLimit()), 'due'); else startLearn(); };
  if (alt) alt.onclick = () => { if (due) startLearn(); else { nav('review'); } };
  const bd = $('#btnDue'); if (bd) bd.onclick = () => nav('review');
  $$('[data-claim]').forEach(b => b.onclick = () => claimQuest(b.dataset.claim));
@@ -622,14 +661,15 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
 
  function quests() {
  const d = day(), dueN = dueWords(false).length;
- const revGoal = dueN > 0 ? Math.min(S.settings.dailyReview, dueN) : 0;
+ const revDone = d.review || 0;
+ const revGoal = Math.min(S.settings.dailyReview, dueN + revDone);
  const list = [
  { k: 'learn', ic: 'book', n: '学新词', cur: d.learn, goal: todayNewWords().length || S.settings.dailyNew },
  { k: 'review', ic: 'repeat', n: '复习单词', cur: d.review, goal: revGoal },
  { k: 'games', ic: 'gamepad', n: '玩一局小游戏', cur: d.gamePlays || 0, goal: 1 },
  ];
  list.forEach(q => {
- q.noop = q.k === 'review' && q.goal === 0;
+ q.noop = q.k === 'review' && dueN === 0 && revDone === 0;
  q.done = q.noop ? true : q.cur >= q.goal;
  q.claimed = !!(S.quests.claimed && S.quests.claimed[q.k]);
  });
@@ -784,18 +824,18 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  ${spot.length ? `<button class="btn ghost" id="btnCheck">抽查会了的词 (${spot.length})</button>` : ''}
  ${wrong.length ? `<button class="btn ghost" id="btnWrong">错词专项 (${wrong.length})</button>` : ''}
  ${total ? `<button class="btn ghost" id="btnGameRev"> 用游戏复习</button>` : ''}
- <button class="btn primary" id="btnReview" ${total ? '' : 'disabled'}> 开始复习${total ? ' · ' + Math.min(total, 20) + ' 词' : ''}</button>
+ <button class="btn primary" id="btnReview" ${total ? '' : 'disabled'}> 开始复习${total ? ' · ' + Math.min(total, reviewLimit()) + ' 词' : ''}</button>
  </div>
 
  <div class="section-title">到期清单 <span>${total} 个词 · 点击可查看详情</span></div>
- <div class="card pad"><div class="wlist">${listHtml}</div>${all.length > 60 ? `<div class="small muted" style="margin-top:10px">只显示了前 60 个，开始复习会自动挑前 20 个。</div>` : ''}</div>
+ <div class="card pad"><div class="wlist">${listHtml}</div>${all.length > 60 ? `<div class="small muted" style="margin-top:10px">只显示了前 60 个，开始复习会按家长设置的每日复习量出题。</div>` : ''}</div>
 
  <div class="section-title">错词本 <span>答错 2 次以上</span></div>
  <div class="card pad"><div class="wlist">${wrongHtml}</div></div>
  `;
- const br = $('#btnReview'); if (br) br.onclick = () => startReview(all.slice(0, 20), 'due');
- const bc = $('#btnCheck'); if (bc) bc.onclick = () => startReview(spot.slice(0, 20), 'check');
- const bw = $('#btnWrong'); if (bw) bw.onclick = () => startReview(wrong.slice(0, 20), 'wrong');
+ const br = $('#btnReview'); if (br) br.onclick = () => startReview(all.slice(0, reviewLimit()), 'due');
+ const bc = $('#btnCheck'); if (bc) bc.onclick = () => startReview(spot.slice(0, reviewLimit()), 'check');
+ const bw = $('#btnWrong'); if (bw) bw.onclick = () => startReview(wrong.slice(0, reviewLimit()), 'wrong');
  const bg = $('#btnGameRev'); if (bg) bg.onclick = () => chooseGameForReview();
  $$('.wrow').forEach(el => el.onclick = () => openWord(+el.dataset.no));
  }
@@ -852,17 +892,18 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
 
  /* ---------- page: rewards ---------- */
  function renderRewards() {
- const next = SHOP.filter(c => c.p > S.stars).sort((a, b) => a.p - b.p)[0];
+ const next = SHOP.map(c => shopItem(c.k)).filter(c => c.p > S.stars).sort((a, b) => a.p - b.p)[0];
  const wallet = `<div class="wallet">
  <div class="wbig"><div class="s"></div><div><div class="n">${S.stars}</div><div class="t">星星余额</div></div></div>
- <div class="wnext">${next ? `再攒 <b>${next.p - S.stars}</b> 颗星，就能换「${next.n}」<br>每天学 20 个新词 + 复习一轮 + 玩一局，大约能拿 50–70 颗星；三项任务全做完还有全勤奖 +20。` : '所有奖励都换得起啦，挑一个最想要的吧！'}</div>
+ <div class="wnext">${next ? `再攒 <b>${next.p - S.stars}</b> 颗星，就能换「${esc(next.n)}」<br>答对一题加 1 星，完成一轮学习或复习再加 3 星。满分、徽章和每日任务会另外加星。` : '所有奖励都换得起啦，挑一个最想要的吧！'}</div>
  </div>`;
 
- const shopCard = c => {
+ const shopCard = raw => {
+ const c = shopItem(raw.k);
  const ok = S.stars >= c.p;
  return `<div class="shopcard ${ok ? 'afford' : ''}">
- <div class="sn">${c.n}</div>
- <div class="sd">${c.d}</div>
+ <div class="sn">${esc(c.n)}</div>
+ <div class="sd">${esc(c.d)}</div>
  <div class="sf"><div class="price">${c.p} <small>星</small></div>
  <button class="btn sm ${ok ? 'primary' : 'ghost'}" data-buy="${c.k}" ${ok ? '' : 'disabled'}>${ok ? '兑换' : '星星不够'}</button></div>
  </div>`;
@@ -876,12 +917,13 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
 
  const walletCoupons = S.coupons;
  const coupons = walletCoupons.length ? walletCoupons.map(c => {
- const item = SHOP.find(x => x.k === c.key) || { n: c.name, ic: 'gift', d: '' };
+ const item = shopItem(c.key);
+ if (!item.n || item.n === c.key) { item.n = c.name; }
  return `<div class="ticket ${c.used ? 'used' : ''}">
  <div class="ti">${item.ic}</div>
- <div><div class="tn">${item.n}</div><div class="tc">${c.code} · ${c.at}</div></div>
+ <div><div class="tn">${esc(item.n)}</div><div class="tc">${c.code} · ${c.at}</div></div>
  <div class="ta">
- ${c.used ? `<span class="pill gray">已兑现</span>` : `<button class="btn sm ghost" data-show="${c.id}">给妈妈看</button>`}
+ ${c.used ? `<span class="pill gray">已兑现</span>` : `<button class="btn sm ghost" data-show="${c.id}">给家长看</button>`}
  </div>
  <span class="stamp">已兑现</span>
  </div>`;
@@ -891,7 +933,7 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  const logHtml = log.length ? log.map(r => `<div class="feed-item"><div class="fi">${I(r.icon || 'gift')}</div><div class="ft"><b>${esc(r.name)}</b><span>${r.at || ''}</span></div>${r.stars ? `<div class="fs">+${r.stars} 星</div>` : ''}</div>`).join('') : `<div class="empty"><span class="e-ic">${I("spark")}</span>还没有记录</div>`;
 
  $('#rewardsBody').innerHTML = wallet
- + `<div class="section-title">奖励小铺 <span>兑换后给妈妈看，妈妈确认就兑现</span></div>${shop}`
+ + `<div class="section-title">奖励小铺 <span>兑换后给家长看，家长输入密码确认才算兑现</span></div>${shop}`
  + `<div class="section-title">我的券包 <span>${walletCoupons.filter(c => !c.used).length} 张待兑现</span></div><div class="coupons">${coupons}</div>`
  + `<div class="section-title">最近收获 <span>满分、进步、徽章、连击</span></div><div class="card pad"><div class="feed">${logHtml}</div></div>`;
 
@@ -899,10 +941,10 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  $$('[data-show]').forEach(b => b.onclick = () => showCoupon(b.dataset.show));
  }
  function redeem(k) {
- const c = SHOP.find(x => x.k === k);
- if (!c) return;
+ const c = shopItem(k);
+ if (!c || !c.p) return;
  if (S.stars < c.p) { toast(`还差 ${c.p - S.stars} 颗星，再学几个词吧`); return; }
- confirmBox('兑换奖励', `用 <b>${c.p} 颗星</b> 换「${c.ic} ${c.n}」？<br><span class="small muted">兑换后这张券会出现在券包里，拿给妈妈看就能兑现。</span>`, '兑换', () => {
+ confirmBox('兑换奖励', `用 <b>${c.p} 颗星</b> 换「${esc(c.n)}」？<br><span class="small muted">兑换后这张券会出现在券包里，拿给家长看。家长输入密码确认后，才算兑现。</span>`, '兑换', () => {
  S.stars -= c.p;
  const code = 'WQ-' + Math.random().toString(36).slice(2, 6).toUpperCase();
  S.coupons.unshift({ id: 'c' + Date.now(), key: c.k, name: c.n, at: today(), used: false, code });
@@ -914,30 +956,33 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  }
  function showCoupon(id) {
  const c = S.coupons.find(x => x.id === id); if (!c) return;
- const item = SHOP.find(x => x.k === c.key) || { n: c.name, ic: 'gift', d: '' };
+ const item = shopItem(c.key);
+ if (!SHOP.some(x => x.k === c.key)) { item.n = c.name; item.d = item.d || ''; }
  openModal(`
  <div class="mHead"><div style="font-size:11px;letter-spacing:1.4px;color:var(--muted);font-weight:800">奖励券</div><button class="mClose" data-close>${I("close", "sm")}</button></div>
  <div class="mBody">
  <div class="bigcoupon">
- <div class="bc-top">王悦背单词 · 奖励券</div>
+ <div class="bc-top">WordQuest 1604 · 奖励券</div>
  <div class="bc-ic">${item.ic}</div>
- <div class="bc-n">${item.n}</div>
- <div class="bc-d">${item.d}</div>
+ <div class="bc-n">${esc(item.n)}</div>
+ <div class="bc-d">${esc(item.d)}</div>
  <div class="bc-code">${c.code}</div>
- <div class="bc-foot"><span>获得日期 ${c.at}</span><span>${c.used ? '已兑现' : '待妈妈兑现'}</span></div>
+ <div class="bc-foot"><span>获得日期 ${c.at}</span><span>${c.used ? '已兑现' : '待家长确认'}</span></div>
  </div>
- <div class="small muted" style="text-align:center;margin-top:10px">把这张券给妈妈看，妈妈点「已兑现」就生效啦。</div>
+ <div class="small muted" style="text-align:center;margin-top:10px">把这张券给家长看。家长输入密码并确认后，这张券才算兑现。</div>
  </div>
  <div class="mfoot">
  <button class="btn ghost" data-close>先收起来</button>
- ${c.used ? '' : `<button class="btn primary" id="btnUse">妈妈已兑现 ✓</button>`}
+ ${c.used ? '' : `<button class="btn primary" id="btnUse">家长确认已兑现</button>`}
  </div>`);
  const bu = $('#btnUse');
  if (bu) bu.onclick = () => {
+ requireParent(() => {
  c.used = true;
  S.rewards.unshift({ type: 'used', icon: '', name: '兑现 · ' + item.n, at: today(), stars: 0 });
  sfxChest(); save(); closeModal(); renderRewards();
- toast('已兑现！记得给妈妈一个大大的拥抱');
+ toast('已兑现');
+ });
  };
  }
 
@@ -959,7 +1004,7 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  { k: 'star300', ic: 'star', n: '星星收藏家', d: '累计获得 300 颗星', t: () => S.stats.earned >= 300 },
  { k: 'gamer20', ic: 'gamepad', n: '游戏达人', d: '玩满 20 局小游戏', t: () => totalPlays() >= 20 },
  { k: 'sniper90', ic: 'zap', n: '神枪手', d: '单词狙击拿到 90 分以上', t: () => (arc().best.sniper || 0) >= 90 },
- { k: 'allgames', ic: 'gamepad', n: '全都玩过', d: '四种玩法各玩一次', t: () => Object.keys(arc().plays).filter(k => arc().plays[k] > 0).length >= 4 },
+ { k: 'allgames', ic: 'gamepad', n: '全都玩过', d: '五种玩法各玩一次', t: () => Object.keys(arc().plays).filter(k => arc().plays[k] > 0).length >= 5 },
  { k: 'echo30', ic: 'mic', n: '开口 30 次', d: '累计跟读 30 个词', t: () => (arc().echo || 0) >= 30 },
  ];
  function renderBadges() {
@@ -1005,7 +1050,85 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  }
 
  /* ---------- page: parent ---------- */
+ let PARENT_UNLOCKED = false;
+ function pinHash(pin) {
+ let h = 2166136261;
+ const s = 'wq-pin:' + String(pin || '');
+ for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+ return (h >>> 0).toString(16);
+ }
+ function parentPinSet() { return !!(S.settings && S.settings.parentPin); }
+ function renderParentLock() {
+ const setup = !parentPinSet();
+ $('#parentBody').innerHTML = `
+ <div class="card pad parent-lock">
+ <div class="card-head"><h3>${setup ? '设置家长密码' : '家长中心已锁定'}</h3></div>
+ <p class="small" style="line-height:1.8;color:var(--ink2)">${setup
+ ? '第一次进入家长中心时，请设置 4 到 8 位数字密码。之后改目标、导入导出、清空进度和确认奖励，都需要这个密码。'
+ : '请输入家长密码。孩子可以继续学习和兑换，但不能自己确认奖励、改设置或清空进度。'}</p>
+ <div class="field" style="margin-top:14px">
+ <div class="fc" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+ <input class="numin" id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="家长密码" autocomplete="off">
+ ${setup ? `<input class="numin" id="pinAgain" type="password" inputmode="numeric" maxlength="8" placeholder="再输入一次" autocomplete="off">` : ''}
+ <button class="btn sm primary" id="btnPin">${setup ? '保存并进入' : '解锁'}</button>
+ </div>
+ </div>
+ </div>`;
+ const submit = () => {
+ const pin = (($('#pinInput') && $('#pinInput').value) || '').trim();
+ if (!/^\d{4,8}$/.test(pin)) return toast('请输入 4 到 8 位数字密码');
+ if (setup) {
+ const again = (($('#pinAgain') && $('#pinAgain').value) || '').trim();
+ if (pin !== again) return toast('两次输入的密码不一致');
+ S.settings.parentPin = pinHash(pin);
+ save();
+ PARENT_UNLOCKED = true;
+ renderParent();
+ toast('家长密码已保存');
+ return;
+ }
+ if (pinHash(pin) !== S.settings.parentPin) return toast('密码不对');
+ PARENT_UNLOCKED = true;
+ renderParent();
+ };
+ $('#btnPin').onclick = submit;
+ ['pinInput', 'pinAgain'].forEach(id => {
+ const el = $('#' + id);
+ if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+ });
+ setTimeout(() => { const el = $('#pinInput'); if (el) el.focus(); }, 40);
+ }
+ function requireParent(onOk) {
+ if (PARENT_UNLOCKED && PAGE === 'parent') { onOk(); return; }
+ const setup = !parentPinSet();
+ openModal(`
+ <div class="mHead"><div style="font-size:18px;font-weight:600">${setup ? '请先设置家长密码' : '请家长确认'}</div><button class="mClose" data-close>${I('close', 'sm')}</button></div>
+ <div class="mBody">
+ <p style="font-size:13px;color:var(--ink2);line-height:1.75">${setup ? '确认奖励前，需要先设置 4 到 8 位家长密码。' : '请输入家长密码后，再确认这张奖励券已经兑现。'}</p>
+ <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+ <input class="numin" id="pinModal" type="password" inputmode="numeric" maxlength="8" placeholder="家长密码" autocomplete="off">
+ ${setup ? `<input class="numin" id="pinModal2" type="password" inputmode="numeric" maxlength="8" placeholder="再输入一次" autocomplete="off">` : ''}
+ </div>
+ </div>
+ <div class="mfoot"><button class="btn ghost" data-close>取消</button><button class="btn primary" id="pinModalOk">${setup ? '保存并继续' : '确认'}</button></div>`);
+ const submit = () => {
+ const pin = (($('#pinModal') && $('#pinModal').value) || '').trim();
+ if (!/^\d{4,8}$/.test(pin)) return toast('请输入 4 到 8 位数字密码');
+ if (setup) {
+ const again = (($('#pinModal2') && $('#pinModal2').value) || '').trim();
+ if (pin !== again) return toast('两次输入的密码不一致');
+ S.settings.parentPin = pinHash(pin);
+ save();
+ } else if (pinHash(pin) !== S.settings.parentPin) return toast('密码不对');
+ if (PAGE === 'parent') PARENT_UNLOCKED = true;
+ closeModal();
+ onOk();
+ };
+ $('#pinModalOk').onclick = submit;
+ setTimeout(() => { const el = $('#pinModal'); if (el) el.focus(); }, 40);
+ }
  function renderParent() {
+ if (!PARENT_UNLOCKED) { renderParentLock(); return; }
  const c = counts(), d = day();
  const lc = learnedCount(), nw = nextNewWord();
         const rg = todayRange(), planList = todayNewWords();
@@ -1074,7 +1197,7 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  <div class="fc seg">${[0.75, 0.9, 1].map(v => `<button class="${+S.settings.rate === v ? 'on' : ''}" data-rate="${v}">${v === 1 ? '正常' : v === 0.9 ? '稍慢' : '很慢'}</button>`).join('')}</div></div>
  </div>
 
- <div class="section-title"> 妈妈的一句话 </div>
+ <div class="section-title"> 家长的一句话 </div>
  <div class="card pad">
  <textarea class="momedit" id="momEdit" maxlength="60">${esc(S.settings.momMsg)}</textarea>
  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px">
@@ -1083,21 +1206,28 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  </div>
  </div>
 
- <div class="section-title"> 数据 <span>不联网，全部存在这台电脑上</span></div>
+ <div class="section-title">奖励名称 <span>改成你们家愿意兑现的说法</span></div>
  <div class="card pad">
- <div class="field"><div><div class="fl">导出备份</div><div class="fd">换电脑、重装系统前先导出一份 JSON</div></div>
+ ${SHOP.map(c => { const item = shopItem(c.k); return `<div class="field"><div><div class="fl">${c.p} 星</div><div class="fd">原来的名称：${esc(c.n)}</div></div><div class="fc" style="display:flex;gap:8px;flex-wrap:wrap"><input class="numin" style="width:140px;text-align:left" data-rn="${c.k}" maxlength="16" value="${esc(item.n)}"><input class="numin" style="width:220px;text-align:left" data-rd="${c.k}" maxlength="40" value="${esc(item.d)}"></div></div>`; }).join('')}
+ <div style="margin-top:10px"><button class="btn sm primary" id="btnRewardSave">保存奖励名称</button></div>
+ </div>
+
+ <div class="section-title"> 数据 <span>只存在当前浏览器里</span></div>
+ <div class="card pad">
+ <div class="field"><div><div class="fl">导出备份</div><div class="fd">换电脑、换浏览器、移动文件或清理浏览器数据前，先导出一份 JSON</div></div>
  <div class="fc"><button class="btn sm ghost" id="btnExport">导出 JSON</button></div></div>
- <div class="field"><div><div class="fl">导入备份</div><div class="fd">会覆盖当前进度，导入前先导出一份</div></div>
- <div class="fc"><button class="btn sm ghost" id="btnImport">选择文件</button><input type="file" id="fileImp" accept="application/json,.json" hidden></div></div>
+ <div class="field"><div><div class="fl">导入并恢复</div><div class="fd">用以前导出的备份恢复进度。导入会覆盖当前进度，导入前请先再导出一份</div></div>
+ <div class="fc"><button class="btn sm ghost" id="btnImport">选择备份文件</button><input type="file" id="fileImp" accept="application/json,.json" hidden></div></div>
  <div class="field"><div><div class="fl">清空进度</div><div class="fd">单词、星星、奖励券全部删除，不可恢复</div></div>
  <div class="fc"><button class="btn sm ghost" id="btnReset" style="color:var(--rd)">清空</button></div></div>
  </div>
 
- <div class="section-title">ℹ 关于 <span>王悦背单词 · 1604 词 · v1.1</span></div>
+ <div class="section-title">关于与隐私 <span>WordQuest 1604 · v1.2</span></div>
  <div class="card pad">
- <p class="small" style="line-height:1.9;color:var(--ink2)">词表来自人大附中朝阳学校 2026–2027 学年度初中新课标词汇 1604（序号 1–1604），音标、释义、例句与记忆要点随词库内置。<br>
- 本软件不联网、不收集任何数据、没有广告和内购。奖励全部由家长提供，不涉及金钱。<br>
- 学习节奏为 1 / 3 / 7 天：学完第 1 天、第 3 天、第 7 天各复习一次，答对升级，答错第二天重来。</p>
+ <p class="small" style="line-height:1.9;color:var(--ink2)">本软件附带一份 1604 词的初中阶段学习词表，含序号、音标、释义、例句和记忆提示。这不是学校或课程标准的官方出版物。权利人已确认这份词表已经取得授权。授权文件本身没有放进本软件。软件许可仍是草案，正式销售条款尚未提供。<br>
+ 请用安装后的快捷方式打开。进度、星星、奖励券和家长留言保存在这次打开所用的浏览器配置里。换一种打开方式，会看到另一份进度。换电脑、卸载或清理浏览器数据前，请先导出备份。<br>
+ 学习记录不上传到作者的服务器，没有账号、广告和内购。朗读使用这台设备自己的语音功能。跟读会请求麦克风，录音只用于当场回放。若浏览器提供语音识别，识别过程由该浏览器处理。<br>
+ 学习节奏为 1 / 3 / 7 天：学完后的第 1 天、第 3 天、第 7 天复习，答对进入下一阶段，答错第二天再来。一个词要在英→中、中→英、听音→中三个方向都通过，才算掌握。</p>
  </div>
  `;
 
@@ -1105,6 +1235,19 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  $$('[data-rev]').forEach(b => b.onclick = () => { S.settings.dailyReview = +b.dataset.rev; save(); renderParent(); toast('每日复习已设为 ' + b.dataset.rev + ' 个'); });
  $$('[data-rate]').forEach(b => b.onclick = () => { S.settings.rate = +b.dataset.rate; save(); renderParent(); speak('Hello, let us learn some words.'); });
  $('#btnMom').onclick = () => { const v = $('#momEdit').value.trim(); if (!v) return toast('写一句吧'); S.settings.momMsg = v; save(); renderToday(); toast('已保存，首页会显示'); };
+ const rewardSave = $('#btnRewardSave');
+ if (rewardSave) rewardSave.onclick = () => {
+ const next = {};
+ SHOP.forEach(c => {
+ const nEl = document.querySelector('[data-rn="' + c.k + '"]');
+ const dEl = document.querySelector('[data-rd="' + c.k + '"]');
+ const n = ((nEl && nEl.value) || '').trim();
+ const d = ((dEl && dEl.value) || '').trim();
+ if ((n && n !== c.n) || (d && d !== c.d)) next[c.k] = { n: n || c.n, d: d || c.d };
+ });
+ S.settings.rewardText = next;
+ save(); renderParent(); toast('奖励名称已保存');
+ };
         const bp = $('#btnPlan');
         if (bp) bp.onclick = () => {
             const a = Math.floor(+($('#inpFrom').value || 0)), b = Math.floor(+($('#inpTo').value || 0));
@@ -1131,15 +1274,20 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  $('#btnExport').onclick = exportData;
  $('#btnImport').onclick = () => $('#fileImp').click();
  $('#fileImp').onchange = importData;
- $('#btnReset').onclick = () => confirmBox('清空所有进度', '单词、星星、奖励券、徽章会全部删除，<b>不可恢复</b>。<br>建议先导出备份。', '确定清空', () => {
- S = defaultState(); save(); PAGE = 'today'; nav('today'); toast('已清空，重新开始吧');
+ $('#btnReset').onclick = () => confirmBox('清空所有进度', '单词、星星、奖励券、徽章会全部删除，<b>不可恢复</b>。<br>家长密码会保留。建议先导出备份。', '确定清空', () => {
+ const keptPin = S.settings && S.settings.parentPin;
+ S = defaultState();
+ if (keptPin) S.settings.parentPin = keptPin;
+ save();
+ PARENT_UNLOCKED = false;
+ PAGE = 'today'; nav('today'); toast('已清空，重新开始吧');
  });
  }
  function exportData() {
  const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
  const a = document.createElement('a');
  a.href = URL.createObjectURL(blob);
- a.download = `王悦背单词-备份-${today()}.json`;
+ a.download = `WordQuest-1604-备份-${today()}.json`;
  document.body.appendChild(a); a.click(); a.remove();
  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
  toast('备份已导出');
@@ -1150,9 +1298,12 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  r.onload = () => {
  try {
  const obj = JSON.parse(r.result);
- if (!obj || typeof obj !== 'object' || !obj.words) throw new Error('bad');
- confirmBox('导入备份', '导入会覆盖当前全部进度，确定吗？', '导入', () => {
- S = obj; ensure(); rollDay(); save(); renderTop(); nav(PAGE); toast('导入成功');
+ if (!obj || typeof obj !== 'object' || !obj.words || typeof obj.words !== 'object' || Array.isArray(obj.words)) throw new Error('bad');
+ confirmBox('导入并恢复', '导入会覆盖当前全部进度，确定用这份备份恢复吗？', '恢复', () => {
+ const keptPin = S.settings && S.settings.parentPin;
+ S = obj; ensure(); rollDay();
+ if (keptPin && !(S.settings && S.settings.parentPin)) S.settings.parentPin = keptPin;
+ save(); renderTop(); nav('parent'); toast('备份已恢复');
  });
  } catch (err) { toast('文件格式不对，导入失败'); }
  e.target.value = '';
@@ -1165,8 +1316,8 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  const w = BY.get(no); if (!w) return;
  const r = S.words[no] || { st: 0, due: '', learned: '', ok: 0, bad: 0, last: '' };
  const st = r.st || 0;
- const statusText = { 0: '还没学', 1: '刚学 · 明天复习', 2: 'D+1 通过 · 三天后复习', 3: 'D+3 通过 · 七天后复习', 4: '已掌握 · 30 天后抽查' }[st];
- const statusCls = { 0: 'gray', 1: 'orange', 2: 'blue', 3: 'purple', 4: 'green' }[st];
+ const statusText = isGrad(no) ? '已毕业' : isMastered(no) ? '已掌握 · 7 天后抽查' : ({ 0: '还没学', 1: '刚学 · 明天复习', 2: 'D+1 通过 · 三天后复习', 3: 'D+3 通过 · 七天后复习' }[st] || '学习中');
+ const statusCls = isGrad(no) || isMastered(no) ? 'green' : ({ 0: 'gray', 1: 'orange', 2: 'blue', 3: 'purple' }[st] || 'gray');
  const lv = levelOf(no), ch = CHAPTERS[Math.floor(lv.i / 5)];
  const tl = [1, 2, 3, 4].map((n, i) => `<div class="tl-step ${st > n ? 'on' : ''} ${st === n ? 'cur' : ''}"><div class="dot"></div>${['学', 'D+1', 'D+3', 'D+7'][i]}</div>`).join('');
 
@@ -1198,7 +1349,7 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  ${st ? `<button class="btn ghost" id="wdReset" style="color:var(--muted)">重置</button>` : ''}
  </div>`);
 
- $('#wdMaster').onclick = () => { const rr = rec(no); rr.st = 4; rr.due = addD(today(), 30); rr.learned = rr.learned || today(); save(); sfxStar(); openWord(no); refresh(); toast('已标记为「已掌握」'); };
+ $('#wdMaster').onclick = () => { markMastered(no); sfxStar(); openWord(no); refresh(); toast('已标记为「已掌握」'); };
  $('#wdUnfamiliar').onclick = () => { const rr = rec(no); rr.st = 1; rr.due = addD(today(), 1); rr.learned = rr.learned || today(); save(); openWord(no); refresh(); toast('已加入明天的复习'); };
  const wr = $('#wdReset');
  if (wr) wr.onclick = () => { delete S.words[no]; save(); closeModal(); refresh(); toast('已重置'); };
@@ -1222,12 +1373,13 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  review: { t: '复习', s: '到期就复习，答对往后退一步' },
  arcade: { t: '游戏厅', s: '换着玩法，练不一样的东西' },
  words: { t: '单词库', s: '1604 个词，一眼看到学到哪' },
- rewards: { t: '奖励小铺', s: '用星星换妈妈的爱和好吃的' },
- badges: { t: '成就徽章', s: '15 枚，慢慢来' },
+ rewards: { t: '奖励小铺', s: '用星星换家里约定好的奖励' },
+ badges: { t: '成就徽章', s: '慢慢收集' },
  parent: { t: '家长中心', s: '目标、数据和备份' },
  };
  function nav(p) {
  if (!PAGES[p]) return;
+ if (PAGE === 'parent' && p !== 'parent') PARENT_UNLOCKED = false;
  PAGE = p;
  $$('.page').forEach(el => el.classList.toggle('active', el.id === 'page-' + p));
  $$('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.page === p));
@@ -1377,8 +1529,9 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  function startReview(list, kind) {
  if (!list || !list.length) { toast('没有可复习的单词'); return; }
  touchStreak();
- const qs = buildQuestions(list.slice(0, 20), 'review');
- SES = { mode: 'quiz', kind: 'review', sub: kind, questions: qs, i: 0, correct: 0, wrong: 0, combo: 0, answers: [], lock: false, list: list.slice(0, 20), started: Date.now() };
+ const batch = list.slice(0, reviewLimit());
+ const qs = buildQuestions(batch, 'review');
+ SES = { mode: 'quiz', kind: 'review', sub: kind, questions: qs, i: 0, correct: 0, wrong: 0, combo: 0, answers: [], lock: false, list: batch, started: Date.now() };
  $('#overlay').hidden = false;
  renderQuiz();
  }
@@ -1412,7 +1565,11 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  }
  function buildQuestions(list, mode) {
  let pool = list.slice();
- if (mode !== 'challenge' && pool.length > 10) pool = shuffle(pool).slice(0, 10);
+ if (mode === 'challenge' && pool.length > 10) pool = shuffle(pool).slice(0, 10);
+ else if (mode === 'review') {
+ const n = reviewLimit();
+ if (pool.length > n) pool = pool.slice(0, n);
+ }
  return shuffle(pool.map(w => makeQ(w)));
  }
  function makeQ(w, only) {
@@ -1603,7 +1760,7 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  lv.stars = Math.max(lv.stars || 0, starOf(score));
  }
 
- if (SES.correct > 0) { award(SES.correct, 'correct'); gains.push({ ic: 'check', t: `答对 ${SES.correct} 题`, v: '+' + SES.correct }); }
+ if (SES.correct > 0) { gains.push({ ic: 'check', t: `答对 ${SES.correct} 题`, v: '+' + SES.correct }); }
  award(3, 'session'); gains.push({ ic: 'target', t: '完成一次' + (SES.kind === 'review' ? '复习' : SES.kind === 'challenge' ? '闯关' : '学习'), v: '+3' });
 
  const prev = SES.kind === 'challenge' ? ((S.levels[SES.level] && S.levels[SES.level].best) || 0)
@@ -1616,7 +1773,7 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  gains.push({ ic: 'star', t: '满分奖励', v: '+10' });
  const bonus = { stars: 10, coupon: null };
  if (Math.random() < 0.28) {
- const cheap = SHOP.filter(c => ['hug', 'kiss', 'latiao'].includes(c.k));
+ const cheap = ['hug', 'kiss', 'latiao'].map(shopItem);
  bonus.coupon = pick(cheap);
  }
  award(10, 'chest');
@@ -1639,9 +1796,10 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
 
  SES.result = { score, gains, chest, stars: starOf(score), kind: SES.kind, level: SES.level, total, correct: SES.correct };
  save();
+ const newBadges = checkBadges() || [];
+ newBadges.forEach(b => gains.push({ ic: 'award', t: '徽章 · ' + b.n, v: '+5' }));
  renderTop();
  renderResult();
- checkBadges();
  save();
  }
  function starOf(score) { return score >= 100 ? 3 : score >= 80 ? 2 : score >= 60 ? 1 : 0; }
@@ -1756,8 +1914,7 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  if (mq) {
  e.preventDefault(); e.stopPropagation();
  const no = +mq.dataset.master;
- const rr = rec(no); rr.st = 4; rr.due = addD(today(), 30); rr.learned = rr.learned || today();
- save(); sfxStar(); renderWords(); renderTop(); toast('已标记为「已掌握」');
+ markMastered(no); sfxStar(); renderWords(); renderTop(); toast('已标记为「已掌握」');
  return;
  }
  const wc = e.target.closest('.wcard');
@@ -1788,7 +1945,10 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  }
 
  function boot() {
- if (location.hash === '#reset') { try { localStorage.removeItem(KEY); } catch (e) { } MEM = null; }
+ if (location.hash === '#reset') {
+ try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
+ setTimeout(() => toast('进度不会从地址栏清空。请家长在家长中心操作。', 3600), 400);
+ }
  S = load(); if (!S) S = defaultState();
  ensure();
  rollDay();
