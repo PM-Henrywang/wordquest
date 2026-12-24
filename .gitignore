@@ -9,6 +9,7 @@ WordQuest/
 
 # 构建与打包中间产物
 build/
+dist/WordQuest-1604/
 dist/王悦背单词/
 /app.html
 
