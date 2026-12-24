@@ -1,0 +1,16 @@
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 运行数据 / 浏览器配置（进度、存档都在这里，不提交）
+profile/
+WordQuest/
+*.log
+
+# 构建与打包中间产物
+build/
+dist/王悦背单词/
+/app.html
+
+# 开发时的一次性补丁脚本
+_patch_*.py
