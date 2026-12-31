@@ -1222,7 +1222,7 @@ const I = (n, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidd
  <div class="fc"><button class="btn sm ghost" id="btnReset" style="color:var(--rd)">清空</button></div></div>
  </div>
 
- <div class="section-title">关于与隐私 <span>WordQuest 1604 · v1.2</span></div>
+ <div class="section-title">关于与隐私 <span>WordQuest 1604 · v1.3</span></div>
  <div class="card pad">
  <p class="small" style="line-height:1.9;color:var(--ink2)">本软件附带一份 1604 词的初中阶段学习词表，含序号、音标、释义、例句和记忆提示。这不是学校或课程标准的官方出版物。权利人已确认这份词表已经取得授权。授权文件本身没有放进本软件。软件许可仍是草案，正式销售条款尚未提供。<br>
  请用安装后的快捷方式打开。进度、星星、奖励券和家长留言保存在这次打开所用的浏览器配置里。换一种打开方式，会看到另一份进度。换电脑、卸载或清理浏览器数据前，请先导出备份。<br>
