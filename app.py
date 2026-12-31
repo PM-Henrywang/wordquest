@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""王悦背单词 —— 桌面外壳
+"""WordQuest 1604 —— 开发用桌面外壳，不是买家交付物
 
 双击后：把页面复制到一个固定的本地路径（保证进度存档的"来源"稳定），
 优先用 Edge / Chrome 的应用模式打开（没有地址栏和标签页，像个客户端）；
@@ -12,7 +12,7 @@ import sys
 import tempfile
 import time
 
-TITLE = "王悦背单词"
+TITLE = "WordQuest 1604"
 FROZEN = getattr(sys, "frozen", False)
 
 if sys.stdout is None or sys.stderr is None:
@@ -53,11 +53,11 @@ def base_dir():
 
 def find_html():
     here = base_dir()
-    for name in ("app.html", "王悦背单词.html"):
+    for name in ("app.html", "WordQuest-1604.html", "王悦背单词.html"):
         p = os.path.join(here, name)
         if os.path.exists(p):
             return p
-    return os.path.join(here, "dist", "王悦背单词.html")
+    return os.path.join(here, "dist", "WordQuest-1604.html")
 
 
 def store_candidates():
@@ -242,7 +242,7 @@ def _launch_app(exe, page, profile, width, height, wait):
     except Exception as exc:
         _log("app window failed: %r" % (exc,))
         return None, profile
-    title = _wait_new_window(before, "王悦背单词", wait)
+    title = _wait_new_window(before, "WordQuest 1604", wait)
     if title:
         _log("app window ok pid=%s title=%s profile=%s" % (proc.pid, title, profile))
         return proc, profile

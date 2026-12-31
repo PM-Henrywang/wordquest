@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""构建单文件 HTML：src/* + 1604 词数据 -> dist/王悦背单词.html"""
+"""构建单文件 HTML：src/* + 1604 词数据 -> dist/WordQuest-1604.html"""
 import json
 import pathlib
 import sys
@@ -9,13 +9,12 @@ sys.stdout.reconfigure(encoding="utf-8")
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / "src"
 DIST = ROOT / "dist"
-# 词库默认用仓库里的 data/design_words.json；没有的话退回同级的 english1604 项目
 WORDS_SRC = ROOT / "data" / "design_words.json"
-if not WORDS_SRC.exists():
-    WORDS_SRC = ROOT.parent / "english1604" / "design_words.json"
 
 
 def build():
+    if not WORDS_SRC.exists():
+        raise SystemExit("找不到词库：data/design_words.json")
     words = json.loads(WORDS_SRC.read_text(encoding="utf-8"))
     assert len(words) == 1604, f"expect 1604 words, got {len(words)}"
 
@@ -44,14 +43,11 @@ def build():
     )
 
     DIST.mkdir(exist_ok=True)
-    target = DIST / "王悦背单词.html"
+    target = DIST / "WordQuest-1604.html"
     target.write_text(out, encoding="utf-8")
-
-    # 同步一份到客户端启动目录（桌面快捷方式打开的就是这份）
-    live = pathlib.Path.home() / "AppData" / "Local" / "WordQuest"
-    if live.is_dir():
-        (live / "app.html").write_text(out, encoding="utf-8")
-        print(f"synced: {live / 'app.html'}")
+    legacy = DIST / "王悦背单词.html"
+    if legacy.exists() and legacy != target:
+        legacy.unlink()
 
     print(f"built: {target}")
     print(f"size : {target.stat().st_size/1024:.1f} KB")
